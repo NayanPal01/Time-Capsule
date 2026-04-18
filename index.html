@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="description" content="Drop digital time capsules at real-world GPS locations. Discover hidden stories by traveling to where they were left.">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Time Capsule Storyteller</title>
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+
+  <!-- App CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ═══════════ SPLASH SCREEN ═══════════ -->
+  <div id="splash">
+    <div class="splash-content">
+      <div class="splash-orb"></div>
+      <div class="splash-icon">⏳</div>
+      <h1 class="splash-title">Time Capsule</h1>
+      <p class="splash-subtitle">Drop stories. Discover places.</p>
+      <div class="splash-loader">
+        <div class="splash-loader-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ AUTH SCREEN ═══════════ -->
+  <div id="authScreen" class="auth-screen hidden">
+    <div class="auth-bg">
+      <div class="auth-orb auth-orb-1"></div>
+      <div class="auth-orb auth-orb-2"></div>
+      <div class="auth-orb auth-orb-3"></div>
+    </div>
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-logo">
+          <span class="auth-icon">⏳</span>
+        </div>
+        <h1 class="auth-title">Time Capsule</h1>
+        <p class="auth-subtitle">Drop stories at real places. Discover hidden memories.</p>
+      </div>
+
+      <button type="button" id="googleAuthBtn" class="btn-google">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+        Continue with Google
+      </button>
+
+      <div id="authError" class="auth-error hidden" style="margin-top: 16px;"></div>
+
+      <p class="auth-footer-text">By continuing, you agree to our Terms of Service</p>
+    </div>
+  </div>
+
+  <!-- ═══════════ MAIN APP ═══════════ -->
+  <div id="app" class="hidden">
+
+    <!-- Map -->
+    <div id="map"></div>
+
+    <!-- Floating Header -->
+    <header id="header">
+      <button id="menuBtn" class="icon-btn" aria-label="Open menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="header-brand">
+        <span class="header-icon">⏳</span>
+        <span class="header-name">Time Capsule</span>
+      </div>
+      <button id="locateBtn" class="icon-btn" aria-label="Center on my location">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+      </button>
+    </header>
+
+    <!-- Nearby Badge -->
+    <div id="nearbyBadge" class="hidden">
+      <span class="nearby-pulse"></span>
+      <span>✨ <strong id="nearbyCount">0</strong> capsules within reach</span>
+    </div>
+
+    <!-- FAB — Drop Capsule -->
+    <button id="fab" aria-label="Drop a new capsule">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+
+    <!-- ═══════════ CREATE CAPSULE MODAL ═══════════ -->
+    <div id="createOverlay" class="overlay hidden">
+      <div id="createModal" class="modal">
+        <div class="modal-header">
+          <h2>✨ Drop a Capsule</h2>
+          <button class="close-btn" id="closeCreateBtn" aria-label="Close">&times;</button>
+        </div>
+        <form id="createForm" autocomplete="off">
+          <div class="form-group">
+            <label for="capsuleTitle">Title</label>
+            <input id="capsuleTitle" type="text" placeholder="Give your capsule a name…" required maxlength="100">
+          </div>
+          <div class="form-group">
+            <label for="capsuleMessage">Your Story</label>
+            <textarea id="capsuleMessage" placeholder="What do you want to leave behind at this place?" required maxlength="2000" rows="4"></textarea>
+            <div class="char-count"><span id="charCount">0</span>/2000</div>
+          </div>
+          <div class="form-group">
+            <label>Photo <span class="label-muted">(optional)</span></label>
+            <div class="photo-upload" id="photoUpload">
+              <input type="file" id="capsulePhoto" accept="image/*" capture="environment" hidden>
+              <div id="photoPreview" class="photo-preview hidden">
+                <img id="previewImg" alt="Photo preview">
+                <button type="button" id="removePhoto" class="remove-photo-btn" aria-label="Remove photo">&times;</button>
+              </div>
+              <div id="photoPlaceholder" class="photo-placeholder">
+                <span class="photo-placeholder-icon">📷</span>
+                <span>Tap to add a photo</span>
+              </div>
+            </div>
+          </div>
+          <div class="form-group coords-row">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 1118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span id="coordsDisplay">Fetching location…</span>
+          </div>
+          <button type="submit" class="btn-primary" id="dropBtn" disabled>
+            🚀 Drop Capsule Here
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ═══════════ CAPSULE DETAIL BOTTOM SHEET ═══════════ -->
+    <div id="capsuleSheet" class="bottom-sheet hidden">
+      <div class="sheet-handle-area">
+        <div class="sheet-handle"></div>
+      </div>
+      <div class="sheet-content" id="sheetContent">
+        <!-- Filled dynamically -->
+      </div>
+    </div>
+
+    <!-- ═══════════ SIDE DRAWER ═══════════ -->
+    <div id="drawerOverlay" class="overlay hidden"></div>
+    <aside id="drawer" class="drawer">
+      <div class="drawer-profile">
+        <div class="profile-avatar" id="profileAvatar">?</div>
+        <div class="profile-info">
+          <h3 class="profile-name" id="profileName">Explorer</h3>
+          <p class="profile-email" id="drawerUserEmail">—</p>
+        </div>
+      </div>
+      <div class="drawer-stats" id="drawerStats">
+        <div class="stat-card">
+          <div class="stat-value" id="statDropped">0</div>
+          <div class="stat-label">Dropped</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="statUnlocked">0</div>
+          <div class="stat-label">Unlocked</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="statTotal">0</div>
+          <div class="stat-label">Total</div>
+        </div>
+      </div>
+      <nav class="drawer-nav">
+        <button id="navShowAll" class="drawer-link active">
+          <span>🌍</span> All Capsules
+        </button>
+        <button id="navShowMine" class="drawer-link">
+          <span>💎</span> My Capsules
+        </button>
+        <button id="navShowUnlocked" class="drawer-link">
+          <span>📖</span> Unlocked
+        </button>
+      </nav>
+      <div class="drawer-list" id="drawerList">
+        <!-- Capsule list items -->
+      </div>
+      <div class="drawer-footer">
+        <button id="logoutBtn" class="btn-logout">Sign Out</button>
+        <p class="drawer-version">v2.0 · Powered by Supabase</p>
+      </div>
+    </aside>
+
+    <!-- ═══════════ TOAST ═══════════ -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- ═══════════ GEO PERMISSION BANNER ═══════════ -->
+    <div id="geoBanner" class="geo-banner hidden">
+      <div class="geo-banner-content">
+        <span>📍</span>
+        <p>Enable location access to drop & discover capsules near you.</p>
+        <button id="geoEnableBtn" class="btn-small">Enable</button>
+        <button id="geoDismissBtn" class="btn-small btn-ghost">Dismiss</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <!-- Supabase JS (loaded before app module) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+
+  <!-- App JS -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>

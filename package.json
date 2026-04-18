@@ -1,0 +1,13 @@
+{
+  "name": "time-capsule-storyteller",
+  "version": "2.0.0",
+  "description": "Drop digital time capsules at real-world GPS locations. Discover hidden stories.",
+  "private": true,
+  "scripts": {
+    "build": "node build-config.js",
+    "start": "npx -y http-server . -p 3000 -c-1",
+    "dev": "node build-config.js && npx -y http-server . -p 3000 -c-1"
+  },
+  "keywords": ["time-capsule", "pwa", "supabase", "maps"],
+  "license": "MIT"
+}

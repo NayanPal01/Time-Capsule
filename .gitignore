@@ -1,0 +1,12 @@
+# Environment secrets (source of truth)
+.env
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Node
+node_modules/
+
+# Temp
+temp_assets/
