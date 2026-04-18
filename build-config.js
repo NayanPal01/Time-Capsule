@@ -5,21 +5,28 @@ const fs = require('fs');
 const path = require('path');
 
 const envPath = path.join(__dirname, '.env');
-if (!fs.existsSync(envPath)) {
-  console.error('❌ .env file not found! Copy .env.example to .env and fill in your values.');
-  process.exit(1);
+const env = {
+  SUPABASE_URL: process.env.SUPABASE_URL || '',
+  SUPABASE_ANON_KEY: process.env.SUPABASE_ANON_KEY || ''
+};
+
+// Only try to read .env if the variables aren't already provided by Vercel
+if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
+  if (!fs.existsSync(envPath)) {
+    console.error('❌ Missing SUPABASE_URL or SUPABASE_ANON_KEY, and .env file not found!');
+    process.exit(1);
+  }
+
+  fs.readFileSync(envPath, 'utf-8').split('\n').forEach(line => {
+    line = line.trim();
+    if (!line || line.startsWith('#')) return;
+    const [key, ...rest] = line.split('=');
+    env[key.trim()] = rest.join('=').trim();
+  });
 }
 
-const env = {};
-fs.readFileSync(envPath, 'utf-8').split('\n').forEach(line => {
-  line = line.trim();
-  if (!line || line.startsWith('#')) return;
-  const [key, ...rest] = line.split('=');
-  env[key.trim()] = rest.join('=').trim();
-});
-
 if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
-  console.error('❌ Missing SUPABASE_URL or SUPABASE_ANON_KEY in .env');
+  console.error('❌ Missing SUPABASE_URL or SUPABASE_ANON_KEY');
   process.exit(1);
 }
 
